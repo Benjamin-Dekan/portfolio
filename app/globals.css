@@ -149,10 +149,6 @@ a {
 
 .hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  /* full screen, but capped so tall monitors don't get a huge empty sky */
-  min-height: clamp(640px, 100svh, 980px);
   overflow: clip;
 }
 
@@ -210,16 +206,20 @@ a {
   font-weight: 500;
 }
 
+/* A fixed gap above the drawing that only ever shrinks with the window. */
 .hero__drawing {
-  margin-top: auto;
-  padding-top: clamp(40px, 6vh, 72px);
+  padding-top: clamp(48px, 9vw, 150px);
   padding-bottom: clamp(16px, 2.5vh, 28px);
 }
 
 /* --- the hull drawing --------------------------------------------- */
 
+/* The right side of the drawing's frame is empty, so on narrower windows it
+   runs off the edge instead of shrinking the boat. The boat stays close to
+   its full-width size until it would no longer fit. */
 .lp-wrap {
   position: relative;
+  width: clamp(100%, 137%, 1312px);
 }
 
 /* the waterline carries on past the drawing, edge to edge, with a little
@@ -664,7 +664,7 @@ a {
    Smaller screens
    ------------------------------------------------------------------ */
 
-@media (max-width: 1199px) {
+@media (max-width: 900px) {
   .lp-hull {
     stroke-width: 2;
   }
