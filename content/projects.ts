@@ -2,6 +2,7 @@
 // Each project gets one display next to its write-up:
 //   media  a screenshot or recording from public/projects/
 //   snake  the SnakeSense illustration on a stand-in LCD
+//   scan   one square per thing scanned, with the hits marked
 
 export type Project = {
   slug: string;
@@ -19,7 +20,8 @@ export type Project = {
         alt: string;
         caption: string;
       }
-    | { type: "snake" };
+    | { type: "snake" }
+    | { type: "scan"; total: number; flagged: number[]; caption: string };
 };
 
 export const projects: Project[] = [
@@ -59,5 +61,22 @@ export const projects: Project[] = [
     ],
     links: [{ label: "Source", href: "https://github.com/Benjamin-Dekan/Snake-Sense" }],
     display: { type: "snake" },
+  },
+  {
+    slug: "extension-risk-scanner",
+    name: "Extension Risk Scanner",
+    summary:
+      "A proof-of-concept Chromium extension that uses declarativeNetRequest session rules to evaluate CSP bypass vectors and script-injection risk, paired with a cross-platform Python CLI that audits the manifests of installed extensions.",
+    specs: [
+      ["Extension", "JavaScript, declarativeNetRequest"],
+      ["CLI", "Python, cross-platform"],
+    ],
+    links: [],
+    display: {
+      type: "scan",
+      total: 50,
+      flagged: [6, 22, 39],
+      caption: "Benchmarked across 50 extensions in 27 seconds. 3 were confirmed malicious.",
+    },
   },
 ];

@@ -1,5 +1,6 @@
 import { projects, type Project } from "@/content/projects";
 import { site } from "@/content/site";
+import { ScanGrid } from "./ScanGrid";
 import { SnakeDemo } from "./SnakeDemo";
 
 function Display({ display }: { display: Project["display"] }) {
@@ -25,6 +26,8 @@ function Display({ display }: { display: Project["display"] }) {
       );
     case "snake":
       return <SnakeDemo />;
+    case "scan":
+      return <ScanGrid total={display.total} flagged={display.flagged} caption={display.caption} />;
   }
 }
 

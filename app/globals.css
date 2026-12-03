@@ -490,3 +490,57 @@ a {
   border-radius: 3px;
   background: var(--screen);
 }
+
+/* Extension Risk Scanner: one square per extension audited */
+
+.scan__grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(5px, 0.6vw, 8px);
+  max-width: 520px;
+}
+
+.scan__cell {
+  aspect-ratio: 1;
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.scan.is-run .scan__cell {
+  border-color: transparent;
+  background: rgb(232 237 242 / 0.14);
+}
+
+.scan.is-run .scan__cell.is-hit {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.scan figcaption {
+  margin-top: 16px;
+}
+
+.scan__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+}
+
+.scan__key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgb(232 237 242 / 0.14);
+}
+
+.scan__key.is-hit {
+  margin-left: 12px;
+  background: var(--accent);
+}
