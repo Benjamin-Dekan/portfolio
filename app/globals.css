@@ -573,3 +573,34 @@ a {
   max-width: 62ch;
   margin-top: 32px;
 }
+
+/* --- contact ------------------------------------------------------ */
+
+.contact {
+  padding-bottom: clamp(72px, 9vw, 128px);
+}
+
+.contact__body {
+  max-width: 44ch;
+  font-size: 1.125rem;
+  color: var(--ink-2);
+}
+
+.contact__email {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: clamp(1.5rem, 5vw, 4rem);
+  font-weight: 450;
+  font-variation-settings: "wdth" 118;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.contact__links {
+  display: flex;
+  gap: 28px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+}
