@@ -215,3 +215,112 @@ a {
   padding-top: clamp(40px, 6vh, 72px);
   padding-bottom: clamp(16px, 2.5vh, 28px);
 }
+
+/* --- the hull drawing --------------------------------------------- */
+
+.lp-wrap {
+  position: relative;
+}
+
+/* the waterline carries on past the drawing, edge to edge, with a little
+   hatching under it the way water is shown on a drawing */
+.lp-wrap::before,
+.lp-wrap::after {
+  content: "";
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  top: var(--dwl);
+  pointer-events: none;
+}
+
+.lp-wrap::before {
+  height: 56px;
+  background: repeating-linear-gradient(180deg, transparent 0 6px, rgb(159 179 198 / 0.12) 6px 7px);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+
+.lp-wrap::after {
+  height: 180px;
+  border-top: 1px solid rgb(159 179 198 / 0.28);
+  background: linear-gradient(180deg, rgb(80 140 200 / 0.07), transparent);
+}
+
+.lp {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lp path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp-hull {
+  stroke: var(--draw-strong);
+  stroke-width: 1.5;
+}
+
+.lp-fine {
+  stroke: var(--draw);
+  stroke-width: 0.9;
+  opacity: 0.5;
+}
+
+.lp-dwl {
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+
+.lp-dash {
+  stroke-dasharray: 6 5;
+}
+
+.lp .lp-mark {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.lp-text text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  fill: var(--ink-3);
+}
+
+.lp-text .lp-text-bg {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 10px;
+}
+
+.lp-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: lp-draw var(--dur, 1.6s) cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) both;
+}
+
+.lp-fade {
+  animation: lp-fade 0.9s ease var(--delay, 0s) backwards;
+}
+
+@keyframes lp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lp-fade {
+  from {
+    opacity: 0;
+  }
+}

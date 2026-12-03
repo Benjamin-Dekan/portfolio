@@ -1,4 +1,5 @@
 import { site } from "@/content/site";
+import { HullDrawing } from "./HullDrawing";
 
 export function Hero() {
   return (
@@ -19,6 +20,10 @@ export function Hero() {
           <li><a href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
           <li><a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
         </ul>
+      </div>
+
+      <div className="hero__drawing wrap">
+        <HullDrawing />
       </div>
     </header>
   );
