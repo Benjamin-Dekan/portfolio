@@ -222,12 +222,12 @@ a {
 
 /* --- the hull drawing --------------------------------------------- */
 
-/* The right side of the drawing's frame is empty, so on narrower windows it
-   runs off the edge instead of shrinking the boat. The boat stays close to
-   its full-width size until it would no longer fit. */
+/* The right side of the drawing's frame is empty, so it can run off the edge
+   on narrower windows. The boat itself tops out around 770px wide and stays
+   about 83% of the page width below that. */
 .lp-wrap {
   position: relative;
-  width: clamp(100%, 137%, 1312px);
+  width: min(120%, 1110px);
 }
 
 /* the waterline carries on past the drawing, edge to edge, with a little
