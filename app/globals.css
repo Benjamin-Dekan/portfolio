@@ -256,30 +256,33 @@ a {
   overflow: visible;
 }
 
+/* The drawing scales smoothly with the page at every width. Its lines keep
+   the same weight on screen however big or small it gets. */
 .lp path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .lp-hull {
   stroke: var(--draw-strong);
-  stroke-width: 1.5;
+  stroke-width: 1.35;
 }
 
 .lp-fine {
   stroke: var(--draw);
-  stroke-width: 0.9;
+  stroke-width: 0.8;
   opacity: 0.5;
 }
 
 .lp-dwl {
   stroke: var(--accent);
-  stroke-width: 1.3;
+  stroke-width: 1.2;
 }
 
 .lp-dash {
-  stroke-dasharray: 6 5;
+  stroke-dasharray: 5.5 4.5;
 }
 
 .lp .lp-mark {
@@ -665,24 +668,6 @@ a {
    ------------------------------------------------------------------ */
 
 @media (max-width: 900px) {
-  .lp-hull {
-    stroke-width: 2;
-  }
-
-  .lp-fine {
-    stroke-width: 1.2;
-  }
-
-  .lp-dwl {
-    stroke-width: 1.7;
-  }
-
-  .lp-text text {
-    font-size: 15px;
-  }
-}
-
-@media (max-width: 900px) {
   .project,
   .about {
     grid-template-columns: minmax(0, 1fr);
@@ -692,27 +677,6 @@ a {
 @media (max-width: 640px) {
   .top__links {
     font-size: 0.875rem;
-  }
-
-  /* let the hull run off the right edge instead of shrinking to nothing */
-  .lp-wrap {
-    width: 165%;
-  }
-
-  .lp-hull {
-    stroke-width: 3.4;
-  }
-
-  .lp-fine {
-    stroke-width: 2.2;
-  }
-
-  .lp-dwl {
-    stroke-width: 3;
-  }
-
-  .lp-text text {
-    font-size: 26px;
   }
 
   .specs > div {
