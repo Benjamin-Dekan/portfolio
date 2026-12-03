@@ -641,3 +641,21 @@ a {
   font-size: 0.875rem;
   color: var(--ink-3);
 }
+
+/* --- 404 ---------------------------------------------------------- */
+
+.lost {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  min-height: 100svh;
+}
+
+.lost p {
+  color: var(--ink-2);
+}
+
+.lost a {
+  align-self: flex-start;
+}
