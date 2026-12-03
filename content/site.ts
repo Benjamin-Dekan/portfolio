@@ -5,6 +5,8 @@ export const site = {
   name: "Benjamin Dekan",
   // Used for absolute URLs in link previews. Change it if the site moves.
   url: "https://benjamin-dekan-portfolio.vercel.app",
+  // Shown right under the name: the one place the degree is mentioned.
+  school: "Computer Engineering, Boston University",
   intro: "Full‑stack developer building web apps, with a focus on ocean‑themed projects.",
   description:
     "Full-stack developer building web apps, with a focus on ocean-themed projects. Barnacle, SnakeSense and more.",
@@ -13,10 +15,10 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/benjamin-dekan",
 };
 
-// The only place the degree is mentioned, in Benjamin's own words.
+// Benjamin's own words. The first line is shown large as the lead.
 export const about = [
-  "Hi, I’m Benjamin. I recently graduated from Boston University with a degree in Computer Engineering.",
-  "I’m fascinated by the space where physical hardware meets high-performance software. I like having my hands in a little bit of everything, whether that’s writing low-level C++ for embedded systems, automating lab robots with Python, or building full-stack web apps with Next.js and TypeScript.",
+  "I’m fascinated by the space where physical hardware meets high-performance software.",
+  "I like having my hands in a little bit of everything, whether that’s writing low-level C++ for embedded systems, automating lab robots with Python, or building full-stack web apps with Next.js and TypeScript.",
   "When I’m not in an IDE, you can usually find me tinkering with FPGA designs, exploring browser security internals, or just spending time by the ocean.",
 ];
 

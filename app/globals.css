@@ -189,9 +189,17 @@ a {
   line-height: 0.95;
 }
 
+/* the degree sits right under the name, so it's read in the first glance */
+.hero__school {
+  margin-top: clamp(16px, 2.4vh, 26px);
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .hero__lede {
   max-width: 40ch;
-  margin-top: clamp(20px, 3vh, 32px);
+  margin-top: 6px;
   font-size: clamp(1.125rem, 1.6vw, 1.375rem);
   line-height: 1.5;
   color: var(--ink-2);
