@@ -659,3 +659,63 @@ a {
 .lost a {
   align-self: flex-start;
 }
+
+/* ------------------------------------------------------------------
+   Smaller screens
+   ------------------------------------------------------------------ */
+
+@media (max-width: 1199px) {
+  .lp-hull {
+    stroke-width: 2;
+  }
+
+  .lp-fine {
+    stroke-width: 1.2;
+  }
+
+  .lp-dwl {
+    stroke-width: 1.7;
+  }
+
+  .lp-text text {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 900px) {
+  .project,
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .top__links {
+    font-size: 0.875rem;
+  }
+
+  /* let the hull run off the right edge instead of shrinking to nothing */
+  .lp-wrap {
+    width: 165%;
+  }
+
+  .lp-hull {
+    stroke-width: 3.4;
+  }
+
+  .lp-fine {
+    stroke-width: 2.2;
+  }
+
+  .lp-dwl {
+    stroke-width: 3;
+  }
+
+  .lp-text text {
+    font-size: 26px;
+  }
+
+  .specs > div {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}
