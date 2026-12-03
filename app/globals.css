@@ -142,3 +142,76 @@ a {
 .lost a:hover {
   text-decoration-line: underline;
 }
+
+/* ------------------------------------------------------------------
+   Hero
+   ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* full screen, but capped so tall monitors don't get a huge empty sky */
+  min-height: clamp(640px, 100svh, 980px);
+  overflow: clip;
+}
+
+.top {
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 24px;
+}
+
+.top__links {
+  display: flex;
+  gap: clamp(20px, 3vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.top__links a {
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.top__links a:hover {
+  color: var(--ink);
+}
+
+.hero__intro {
+  padding-top: clamp(40px, 9vh, 120px);
+}
+
+.display {
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+  font-weight: 500;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+.hero__lede {
+  max-width: 40ch;
+  margin-top: clamp(20px, 3vh, 32px);
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.hero__links {
+  display: flex;
+  gap: 28px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+}
+
+.hero__drawing {
+  margin-top: auto;
+  padding-top: clamp(40px, 6vh, 72px);
+  padding-bottom: clamp(16px, 2.5vh, 28px);
+}

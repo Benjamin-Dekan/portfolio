@@ -1,10 +1,5 @@
-import { site } from "@/content/site";
+import { Hero } from "@/components/Hero";
 
 export default function Home() {
-  return (
-    <main>
-      <h1>{site.name}</h1>
-      <p>{site.intro}</p>
-    </main>
-  );
+  return <Hero />;
 }
