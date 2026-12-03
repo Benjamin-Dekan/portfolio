@@ -1,6 +1,7 @@
 // The hub. To add a project, add an entry here; the page lists them in order.
 // Each project gets one display next to its write-up:
 //   media  a screenshot or recording from public/projects/
+//   snake  the SnakeSense illustration on a stand-in LCD
 
 export type Project = {
   slug: string;
@@ -8,15 +9,17 @@ export type Project = {
   summary: string;
   specs: [label: string, value: string][];
   links: { label: string; href: string }[];
-  display: {
-    type: "media";
-    src: string;
-    still: string;
-    width: number;
-    height: number;
-    alt: string;
-    caption: string;
-  };
+  display:
+    | {
+        type: "media";
+        src: string;
+        still: string;
+        width: number;
+        height: number;
+        alt: string;
+        caption: string;
+      }
+    | { type: "snake" };
 };
 
 export const projects: Project[] = [
@@ -44,5 +47,17 @@ export const projects: Project[] = [
       alt: "Scrolling through Barnacle's Discover page, a grid of movie posters.",
       caption: "Discover page",
     },
+  },
+  {
+    slug: "snakesense",
+    name: "SnakeSense",
+    summary:
+      "A motion-controlled Snake game on a BeagleBone Black, mapping real-time hand tilt from a 3-axis accelerometer to the snake’s direction. Userspace I²C polling through Linux i2c-dev drives 50 Hz rendering on a 4.3-inch LCD cape through Qt, with a deadband threshold tuned to filter out resting tremors.",
+    specs: [
+      ["Hardware", "BeagleBone Black, 3-axis accelerometer, LCD cape"],
+      ["Software", "C++, Qt, Linux i2c-dev"],
+    ],
+    links: [{ label: "Source", href: "https://github.com/Benjamin-Dekan/Snake-Sense" }],
+    display: { type: "snake" },
   },
 ];

@@ -1,5 +1,6 @@
 import { projects, type Project } from "@/content/projects";
 import { site } from "@/content/site";
+import { SnakeDemo } from "./SnakeDemo";
 
 function Display({ display }: { display: Project["display"] }) {
   switch (display.type) {
@@ -22,6 +23,8 @@ function Display({ display }: { display: Project["display"] }) {
           <figcaption>{display.caption}</figcaption>
         </figure>
       );
+    case "snake":
+      return <SnakeDemo />;
   }
 }
 
