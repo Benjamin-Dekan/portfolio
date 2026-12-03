@@ -324,3 +324,122 @@ a {
     opacity: 0;
   }
 }
+
+/* ------------------------------------------------------------------
+   Sections
+   ------------------------------------------------------------------ */
+
+/* Every section: a heading with a rule under it, then the content. */
+.section {
+  padding-top: clamp(72px, 8vw, 120px);
+}
+
+#work {
+  padding-top: clamp(24px, 3vw, 40px);
+}
+
+.section__title {
+  margin-bottom: clamp(28px, 3vw, 40px);
+  padding-bottom: clamp(16px, 1.6vw, 22px);
+  border-bottom: 1px solid var(--line-2);
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  font-weight: 500;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* --- work --------------------------------------------------------- */
+
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+  padding-block: clamp(40px, 5vw, 72px);
+  border-top: 1px solid var(--line);
+}
+
+.project:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.project:last-child {
+  padding-bottom: 0;
+}
+
+.project h3 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 520;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.project__summary {
+  max-width: 48ch;
+  margin-top: 16px;
+  color: var(--ink-2);
+}
+
+.specs {
+  margin: 28px 0 0;
+}
+
+.specs > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 4px;
+}
+
+.specs dt {
+  font-size: 0.9375rem;
+  color: var(--ink-3);
+}
+
+.specs dd {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 500;
+}
+
+.projects__more {
+  margin-top: clamp(28px, 3vw, 40px);
+  color: var(--ink-3);
+}
+
+/* Displays: one per project, all captioned the same way. */
+
+.media figcaption,
+.snake figcaption,
+.scan figcaption {
+  margin-top: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.media__frame {
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: #08171a;
+}
+
+.media__frame picture,
+.media__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
