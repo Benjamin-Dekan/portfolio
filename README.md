@@ -11,8 +11,9 @@ My personal site and a hub for the things I build, with a focus on ocean-themed 
 
 ## Features
 
-- **Lines plan hero:** the profile of a 30 ft yacht, computed from a small parametric hull model and drawn in on load, with the same hull seen from above in the footer
-- **A display for every project:** a recording of Barnacle, an LCD illustration of SnakeSense, and the Extension Risk Scanner's audit results
+- **Lines plan hero:** a 30 ft yacht in 3D, computed from a small parametric hull model and drawn in on load, with the same hull seen from above in the footer
+- **Featured work:** a write-up and a display for each project on my software résumé: a screenshot of Barnacle, a timing trace of the threads library's scheduler, and the Extension Risk Scanner's audit results
+- **All projects:** `/projects` lists everything I've built, grouped into software, hardware and embedded, each with a display of its own, from a pipeline diagram of the MIPS processor to a seven-segment countdown for the FPGA timer
 - **Easy to extend:** projects live in `content/projects.ts`, everything personal in `content/site.ts`
 
 ## Built With

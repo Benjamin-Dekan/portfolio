@@ -18,7 +18,8 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.name,
+  // other pages set their own title, which reads "All projects · Benjamin Dekan"
+  title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
   openGraph: {
     title: site.name,

@@ -1,16 +1,11 @@
 import { site } from "@/content/site";
 import { HullDrawing3D } from "./HullDrawing3D";
+import { TopNav } from "./TopNav";
 
 export function Hero() {
   return (
     <header className="hero" id="top">
-      <nav className="top wrap" aria-label="Main">
-        <ul className="top__links">
-          <li><a href="#work">Work</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </nav>
+      <TopNav page="home" />
 
       <div className="hero__intro wrap">
         <h1 className="display">{site.name}</h1>

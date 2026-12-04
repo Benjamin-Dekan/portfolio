@@ -154,8 +154,26 @@ a {
 
 .top {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: flex-end;
+  gap: 10px clamp(20px, 3vw, 40px);
   padding-block: 24px;
+}
+
+/* With the name in it, the links sit at the right while there's room beside
+   the name, and go under it, from the left, when there isn't. */
+.top:has(.top__home) {
+  justify-content: flex-start;
+}
+
+/* the name, which leads home: on every page but the home page itself */
+.top__home {
+  margin-right: auto;
+  font-weight: 520;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.01em;
+  text-decoration: none;
 }
 
 .top__links {
@@ -173,7 +191,8 @@ a {
   transition: color 0.2s ease;
 }
 
-.top__links a:hover {
+.top__links a:hover,
+.top__links a[aria-current="page"] {
   color: var(--ink);
 }
 
@@ -448,10 +467,7 @@ a {
 
 /* Displays: one per project, all captioned the same way. */
 
-.media figcaption,
-.sched figcaption,
-.scan figcaption,
-.snake figcaption {
+.project__display figcaption {
   margin-top: 12px;
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -470,53 +486,6 @@ a {
   display: block;
   width: 100%;
   height: auto;
-}
-
-/* SnakeSense: a stand-in for the LCD cape */
-
-.snake__board {
-  position: relative;
-  padding: clamp(14px, 2vw, 24px);
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background: #16202a;
-}
-
-.snake__hole {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: 0 0 0 1.5px rgb(214 186 120 / 0.55);
-}
-
-.snake__hole:nth-child(1) {
-  top: 5px;
-  left: 5px;
-}
-
-.snake__hole:nth-child(2) {
-  top: 5px;
-  right: 5px;
-}
-
-.snake__hole:nth-child(3) {
-  bottom: 5px;
-  left: 5px;
-}
-
-.snake__hole:nth-child(4) {
-  right: 5px;
-  bottom: 5px;
-}
-
-.snake__screen {
-  display: block;
-  width: 100%;
-  aspect-ratio: 30 / 17;
-  border-radius: 3px;
-  background: var(--screen);
 }
 
 /* Extension Risk Scanner: one square per extension audited */
@@ -669,6 +638,381 @@ a {
   transform: translateX(-50%);
 }
 
+/* SmartBuoy: the enclosure's tests, as small line drawings */
+
+.buoy__panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.buoy__test {
+  padding: clamp(14px, 1.8vw, 22px) clamp(8px, 1.2vw, 14px) clamp(12px, 1.4vw, 18px);
+  background: var(--screen);
+}
+
+.buoy__test svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.buoy svg path,
+.buoy svg rect {
+  fill: none;
+  stroke: var(--draw);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the enclosure, filled so that it hides whatever is behind it */
+.buoy .buoy__enclosure path {
+  fill: var(--screen);
+  stroke: var(--draw-strong);
+}
+
+/* where the drop test lets go of it */
+.buoy .buoy__ghost path {
+  fill: none;
+  stroke: var(--draw);
+  stroke-dasharray: 3 3;
+  opacity: 0.5;
+}
+
+.buoy .buoy__water {
+  fill: rgb(159 179 198 / 0.08);
+  stroke: none;
+}
+
+.buoy .buoy__hatch {
+  opacity: 0.45;
+}
+
+.buoy .buoy__act {
+  stroke: var(--accent);
+}
+
+.buoy__label {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/* each test plays once, in turn, starting --d after the drawings come into view */
+.buoy__sink {
+  transform: translateY(-42px);
+  transition: transform 1.4s cubic-bezier(0.45, 0, 0.25, 1) var(--d);
+}
+
+.buoy__fall {
+  transform: translateY(-46.46px);
+  transition: transform 0.5s cubic-bezier(0.55, 0, 1, 0.45) var(--d);
+}
+
+.buoy__press {
+  transform: translateY(-10px);
+  opacity: 0;
+  transition:
+    transform 0.6s ease-out var(--d),
+    opacity 0.6s ease-out var(--d);
+}
+
+/* drops in, dips under and bobs back up */
+.buoy__float {
+  transform: translateY(-22px);
+  transition: transform 1.3s cubic-bezier(0.3, 1.7, 0.55, 1) var(--d);
+}
+
+.buoy__after {
+  opacity: 0;
+  transition: opacity 0.4s ease calc(var(--d) + 1.2s);
+}
+
+.buoy.is-run .buoy__sink,
+.buoy.is-run .buoy__fall,
+.buoy.is-run .buoy__press,
+.buoy.is-run .buoy__float,
+.buoy.is-run .buoy__after {
+  transform: none;
+  opacity: 1;
+}
+
+/* 32-Bit MIPS Processor: the pipeline forwarding a result instead of stalling */
+
+.pipe__plot {
+  --row: clamp(28px, 3vw, 40px);
+  --gap: clamp(3px, 0.4vw, 5px);
+  display: grid;
+  grid-template-columns: max-content repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(3, var(--row)) auto;
+  column-gap: var(--gap);
+  row-gap: clamp(8px, 1vw, 12px);
+  padding: clamp(16px, 2vw, 26px) clamp(16px, 2vw, 26px) clamp(14px, 1.6vw, 20px);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--screen);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.pipe__ins {
+  grid-column: 1;
+  align-self: center;
+  padding-right: clamp(10px, 1.6vw, 20px);
+  white-space: pre;
+  color: var(--ink-2);
+}
+
+/* the register the next two read before add has written it back */
+.pipe__ins b {
+  font-weight: inherit;
+  color: var(--ink);
+}
+
+/* each stage turns up in its clock cycle, as if the pipeline were stepping */
+.pipe__stage {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity 0.3s ease calc(var(--c) * 0.22s);
+}
+
+/* A forwarded value: down from a pipeline register in add's row to the EX
+   stage that needs it, drawn in the gap between two cycles. */
+.pipe__fwd {
+  position: relative;
+  justify-self: start;
+  width: 0;
+  margin-left: calc(var(--gap) / -2);
+  opacity: 0;
+  transition: opacity 0.3s ease calc(var(--c) * 0.22s + 0.15s);
+}
+
+.pipe__fwd::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--row) / 2);
+  bottom: calc(var(--row) / 2);
+  left: -0.75px;
+  width: 1.5px;
+  background: var(--accent);
+}
+
+/* the arrowhead, pointing into the EX stage */
+.pipe__fwd::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--row) / 2 - 4px);
+  left: 0;
+  border-block: 4px solid transparent;
+  border-left: 6px solid var(--accent);
+}
+
+/* where it leaves the register */
+.pipe__fwd i {
+  position: absolute;
+  top: calc(var(--row) / 2 - 2.5px);
+  left: -2.5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pipe.is-run .pipe__stage,
+.pipe.is-run .pipe__fwd {
+  opacity: 1;
+}
+
+.pipe__unit,
+.pipe__tick {
+  grid-row: 4;
+  padding-top: 6px;
+}
+
+.pipe__unit {
+  grid-column: 1;
+}
+
+.pipe__tick {
+  text-align: center;
+}
+
+/* FPGA Countdown Timer: a seven-segment display */
+
+.count__panel {
+  display: grid;
+  place-items: center;
+  padding: clamp(36px, 5vw, 64px) clamp(24px, 4vw, 48px);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--screen);
+}
+
+.count__panel svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.count polygon,
+.count circle {
+  fill: rgb(232 237 242 / 0.06);
+}
+
+.count .is-lit {
+  fill: var(--draw-strong);
+}
+
+/* SnakeSense: a stand-in for the LCD cape */
+
+.snake__board {
+  position: relative;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: #16202a;
+}
+
+.snake__hole {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 1.5px rgb(214 186 120 / 0.55);
+}
+
+.snake__hole:nth-child(1) {
+  top: 5px;
+  left: 5px;
+}
+
+.snake__hole:nth-child(2) {
+  top: 5px;
+  right: 5px;
+}
+
+.snake__hole:nth-child(3) {
+  bottom: 5px;
+  left: 5px;
+}
+
+.snake__hole:nth-child(4) {
+  right: 5px;
+  bottom: 5px;
+}
+
+.snake__screen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 30 / 17;
+  border-radius: 3px;
+  background: var(--screen);
+}
+
+/* Remote Audio Playback Controller: one song, in step in every room */
+
+.rooms__plot {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  grid-template-rows: repeat(3, clamp(30px, 3.2vw, 44px));
+  row-gap: clamp(10px, 1.2vw, 14px);
+  /* the playhead below moves a lane-wide box, which mustn't widen the page */
+  overflow: hidden;
+  padding: clamp(18px, 2.2vw, 28px) clamp(22px, 2.6vw, 34px) clamp(18px, 2.2vw, 28px)
+    clamp(14px, 1.8vw, 24px);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--screen);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.rooms__name {
+  grid-column: 1;
+  align-self: center;
+  color: var(--ink-2);
+}
+
+.rooms__lane {
+  position: relative;
+  grid-column: 2;
+}
+
+.rooms__lane svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rooms__lane path {
+  fill: rgb(232 237 242 / 0.14);
+}
+
+.rooms__played path {
+  fill: var(--draw);
+}
+
+/* What's been played so far, and the one place every room is up to. Both run
+   on the same clock, and only while the display is on screen. */
+.rooms__played {
+  clip-path: inset(0 100% 0 0);
+  animation: rooms-played 16s linear infinite paused;
+}
+
+.rooms__track {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin-block: -6px;
+  pointer-events: none;
+}
+
+.rooms__head {
+  position: absolute;
+  inset: 0;
+  border-left: 1.5px solid var(--accent);
+  animation: rooms-head 16s linear infinite paused;
+}
+
+.rooms.is-live .rooms__played,
+.rooms.is-live .rooms__head {
+  animation-play-state: running;
+}
+
+@keyframes rooms-played {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rooms-head {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* --- about -------------------------------------------------------- */
 
 /* same two columns as the projects above */
@@ -727,6 +1071,46 @@ a {
   padding: 0;
   list-style: none;
   font-weight: 500;
+}
+
+/* --- all projects (/projects) ------------------------------------- */
+
+.page {
+  padding-block: clamp(24px, 4vw, 56px) clamp(72px, 9vw, 128px);
+}
+
+/* one block per area, its projects laid out like the Work section's */
+.area {
+  /* a little room above the heading when a link jumps straight to an area */
+  scroll-margin-top: clamp(16px, 3vw, 32px);
+}
+
+.area + .area {
+  margin-top: clamp(72px, 8vw, 120px);
+}
+
+/* ruled like a section's heading, but smaller */
+.area__title {
+  margin-bottom: clamp(28px, 3vw, 40px);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  font-weight: 500;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+/* a step down from the home page's, under the area's heading */
+.area .project h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+}
+
+.project__tech {
+  max-width: 48ch;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  color: var(--ink-3);
 }
 
 /* --- footer ------------------------------------------------------- */
@@ -803,6 +1187,14 @@ a {
   .specs > div {
     grid-template-columns: 6rem minmax(0, 1fr);
   }
+
+  .buoy__panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pipe__plot {
+    font-size: 0.6875rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -832,5 +1224,31 @@ a {
   .sched__lane {
     clip-path: none;
     transition: none;
+  }
+
+  .buoy__sink,
+  .buoy__fall,
+  .buoy__press,
+  .buoy__float,
+  .buoy__after {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  .pipe__stage,
+  .pipe__fwd {
+    opacity: 1;
+    transition: none;
+  }
+
+  .rooms__played {
+    animation: none;
+    clip-path: inset(0 60% 0 0);
+  }
+
+  .rooms__head {
+    animation: none;
+    transform: translateX(40%);
   }
 }

@@ -28,7 +28,7 @@ const DIRECTIONS: Cell[] = [
 const key = (c: Cell) => c.y * COLS + c.x;
 const inside = (c: Cell) => c.x >= 0 && c.y >= 0 && c.x < COLS && c.y < ROWS;
 
-export function SnakeDemo() {
+export function SnakeDemo({ caption }: { caption: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -236,7 +236,7 @@ export function SnakeDemo() {
           aria-label="Illustration of SnakeSense: a green snake moving across a small LCD screen toward a red apple."
         />
       </div>
-      <figcaption>Illustration of the game on the 4.3-inch LCD cape</figcaption>
+      <figcaption>{caption}</figcaption>
     </figure>
   );
 }
