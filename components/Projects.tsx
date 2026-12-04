@@ -11,7 +11,9 @@ function Display({ display }: { display: Project["display"] }) {
         <figure className="media">
           <div className="media__frame">
             <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcSet={display.still} />
+              {display.still ? (
+                <source media="(prefers-reduced-motion: reduce)" srcSet={display.still} />
+              ) : null}
               <img
                 src={display.src}
                 width={display.width}

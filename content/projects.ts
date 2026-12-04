@@ -16,7 +16,8 @@ export type Project = {
     | {
         type: "media";
         src: string;
-        still: string;
+        // only for a recording: a still frame shown to people who prefer reduced motion
+        still?: string;
         width: number;
         height: number;
         alt: string;
@@ -45,11 +46,10 @@ export const projects: Project[] = [
     ],
     display: {
       type: "media",
-      src: "/projects/barnacle-discover.webp",
-      still: "/projects/barnacle-discover-still.webp",
-      width: 700,
-      height: 448,
-      alt: "Scrolling through Barnacle's Discover page, a grid of movie posters.",
+      src: "/projects/barnacle.webp",
+      width: 1440,
+      height: 923,
+      alt: "Barnacle's Discover page: a grid of movie posters, with a sidebar for browsing by streaming provider.",
       caption: "Discover page",
     },
   },
