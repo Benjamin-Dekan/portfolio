@@ -293,6 +293,22 @@ a {
   stroke-dasharray: 5.5 4.5;
 }
 
+/* far side of the boat in the 3D view: fainter, so the hull reads in depth */
+.lp .lp-far {
+  opacity: 0.5;
+}
+
+.lp .lp-fine.lp-far {
+  opacity: 0.3;
+}
+
+/* the part of the boat above the water, filled with the page colour so the
+   sea line goes behind it */
+.lp .lp-solid {
+  fill: var(--bg);
+  stroke: none;
+}
+
 .lp .lp-mark {
   fill: var(--accent);
   stroke: none;

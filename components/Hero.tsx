@@ -1,5 +1,5 @@
 import { site } from "@/content/site";
-import { HullDrawing } from "./HullDrawing";
+import { HullDrawing3D } from "./HullDrawing3D";
 
 export function Hero() {
   return (
@@ -24,7 +24,7 @@ export function Hero() {
       </div>
 
       <div className="hero__drawing wrap">
-        <HullDrawing />
+        <HullDrawing3D />
       </div>
     </header>
   );

@@ -255,3 +255,277 @@ export const drawing = {
   loa: LOA_M,
   profile: buildProfile(),
 };
+
+/* ------------------------------------------------ the 3/4 view (3D) */
+
+// The same hull in gentle perspective, seen from a little above and off the
+// bow, so the bow comes toward you (and draws a little bigger than the stern)
+// and you can see into the open top. The camera is rolled just enough that
+// the waterline sits level, so the boat rests on the sea line the way it does
+// in the flat drawing. y > 0 is the far side. From up here only the inside of
+// the far side shows, through the open top, so its lines are clipped to that
+// opening, the way hidden lines are left off a drawing.
+
+const YAW = (-25 * Math.PI) / 180; // negative turns the bow toward the viewer
+const PITCH = (12 * Math.PI) / 180; // looks down into the open hull
+const DISTANCE = 2.2; // camera to midships, in boat lengths; nearer = more perspective
+const KEEL_LOW = -0.165; // the deepest point of the keel
+
+type P3 = readonly [number, number, number];
+
+const dot = (a: P3, b: P3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const FORWARD: P3 = [Math.sin(YAW) * Math.cos(PITCH), Math.cos(YAW) * Math.cos(PITCH), -Math.sin(PITCH)];
+const RIGHT: P3 = [Math.cos(YAW), -Math.sin(YAW), 0];
+const UP: P3 = [Math.sin(YAW) * Math.sin(PITCH), Math.cos(YAW) * Math.sin(PITCH), Math.cos(PITCH)];
+const CAMERA: P3 = [0.5 - DISTANCE * FORWARD[0], -DISTANCE * FORWARD[1], -DISTANCE * FORWARD[2]];
+
+/** Perspective view of a hull point as [across, up], in LOA units at midships. */
+function lens(p: P3): Pt {
+  const q: P3 = [p[0] - 0.5, p[1], p[2]];
+  const scale = DISTANCE / (DISTANCE + dot(q, FORWARD));
+  return [dot(q, RIGHT) * scale, dot(q, UP) * scale];
+}
+
+// How far to roll the camera so the two ends of the waterline sit level.
+const [aftEnd, foreEnd] = [lens([AP, 0, 0]), lens([FP, 0, 0])];
+const ROLL = Math.atan2(foreEnd[1] - aftEnd[1], foreEnd[0] - aftEnd[0]);
+
+/** Project a hull point to [across, up] on the page, in LOA units. */
+function look(p: P3): Pt {
+  const [a, b] = lens(p);
+  return [a * Math.cos(ROLL) + b * Math.sin(ROLL), b * Math.cos(ROLL) - a * Math.sin(ROLL)];
+}
+
+/* How much of the near side you can see. Going down a section from the deck
+   edge, the hull faces you until it turns under (under the counter, where the
+   bottom is nearly flat); below that it's hidden. From the first section that
+   faces you all the way down, the keel is the bottom edge of the drawing. */
+
+const sub = (a: P3, b: P3): P3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a: P3, b: P3): P3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+
+/** A point on the near side: s runs from the deck edge (0) to the keel (1). */
+function nearPoint(x: number, s: number): P3 {
+  const [y, z] = bezier(section(x), s);
+  return [x, -y, z];
+}
+
+/** Positive where the near side faces the camera. */
+function facing(x: number, s: number): number {
+  const h = 1e-3;
+  const along = sub(nearPoint(Math.min(1, x + h), s), nearPoint(Math.max(0, x - h), s));
+  const down = sub(nearPoint(x, Math.min(1, s + h)), nearPoint(x, Math.max(0, s - h)));
+  return dot(cross(down, along), sub(CAMERA, nearPoint(x, s)));
+}
+
+const seenCache = new Map<number, number>();
+/** How far down the near side at x can be seen, as s. */
+function seenTo(x: number): number {
+  const hit = seenCache.get(x);
+  if (hit !== undefined) return hit;
+  let seen = 1;
+  let prev = facing(x, 0);
+  for (let i = 1; i <= 60; i++) {
+    const cur = facing(x, i / 60);
+    if (cur < 0) {
+      seen = (i - 1 + prev / (prev - cur)) / 60;
+      break;
+    }
+    prev = cur;
+  }
+  seenCache.set(x, seen);
+  return seen;
+}
+
+/** Where, going forward from the transom, the keel itself comes into view. */
+const KEEL_SHOWS = DENSE.find((x) => seenTo(x) === 1) ?? 0;
+
+/** How far down the near side at x can be seen, as s (1 = down to the keel). */
+const visibleTo = (x: number) => (x >= KEEL_SHOWS ? 1 : seenTo(x));
+
+/** Height of the lowest part of the near side you can see at x. */
+const seenDownTo = (x: number) => bezier(section(x), visibleTo(x))[1];
+
+/** The parts of a near-side line that can be seen. */
+function seenRuns(pts: P3[]): P3[][] {
+  const out: P3[][] = [];
+  let cur: P3[] = [];
+  for (const p of pts) {
+    if (p[2] >= seenDownTo(p[0]) - 1e-4) cur.push(p);
+    else {
+      if (cur.length > 1) out.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length > 1) out.push(cur);
+  return out;
+}
+
+/** A near-side section from the deck edge down as far as it can be seen. */
+function nearSection(x: number): P3[] {
+  const end = visibleTo(x);
+  return [
+    ...samples(x)
+      .filter((_, i) => i / 60 < end)
+      .map(([y, z]) => [x, -y, z] as P3),
+    nearPoint(x, end),
+  ];
+}
+
+/** Lightly smooths a sampled line. Where the keel drops away fast just ahead
+    of the rudder, the hull's sections change shape quickly and the lines that
+    run fore and aft pick up small kinks there; flat, the drawing hides them. */
+function smoothed(run: Pt[], reach = 8): Pt[] {
+  return run.map(([x], i) => {
+    const r = Math.min(reach, i, run.length - 1 - i);
+    let sum = 0;
+    for (let j = i - r; j <= i + r; j++) sum += run[j][1];
+    return [x, sum / (2 * r + 1)] as Pt;
+  });
+}
+
+// The near side, then what shows of the far side: its deck edge in full
+// ("rim"), the rest only through the opening.
+const LAYERS = ["hull", "fine", "dwl", "rudder", "rim", "farHull", "farFine", "farDwl"] as const;
+type Layer = (typeof LAYERS)[number];
+
+function buildOblique() {
+  const lines: { layer: Layer; pts: P3[] }[] = [];
+  const add = (layer: Layer, pts: P3[]) => {
+    if (pts.length > 1) lines.push({ layer, pts });
+  };
+  const deckEdge = (side: number) => DENSE.map((x) => [x, side * halfBeam(x), sheer(x)] as P3);
+
+  for (const side of [-1, 1]) {
+    const far = side === 1;
+    const fine: Layer = far ? "farFine" : "fine";
+    // Near-side lines stop where the hull turns away; far-side ones are
+    // clipped to the open top when drawn.
+    const addSeen = (layer: Layer, pts: P3[]) => {
+      for (const run of far ? [pts] : seenRuns(pts)) add(layer, run);
+    };
+    const sectionLine = (x: number) => (far ? samples(x).map(([y, z]) => [x, y, z] as P3) : nearSection(x));
+
+    add(far ? "rim" : "hull", deckEdge(side));
+    add(far ? "farHull" : "hull", sectionLine(0)); // the transom's edge
+
+    // Stations, waterlines and buttocks wrapped around the hull.
+    for (const x of STATIONS) add(fine, sectionLine(x));
+    for (const z of WATERLINES) {
+      for (const run of runs(DENSE, (x) => (keel(x) <= z && sheer(x) >= z ? breadthAt(x, z) : null))) {
+        addSeen(fine, smoothed(run).map(([x, y]) => [x, side * y, z] as P3));
+      }
+    }
+    for (const b of BUTTOCKS) {
+      for (const run of runs(DENSE, (x) => (halfBeam(x) > b ? heightAt(x, b) : null))) {
+        addSeen(fine, smoothed(run).map(([x, z]) => [x, side * b, z] as P3));
+      }
+    }
+    for (const run of runs(DENSE, (x) => (keel(x) <= 0 && sheer(x) >= 0 ? breadthAt(x, 0) : null))) {
+      addSeen(far ? "farDwl" : "dwl", smoothed(run).map(([x, y]) => [x, side * y, 0] as P3));
+    }
+  }
+
+  // Top of the transom, from one deck edge across to the other.
+  add("rim", [
+    [0, -halfBeam(0), sheer(0)],
+    [0, halfBeam(0), sheer(0)],
+  ]);
+  // The bottom edge of the boat as you see it: the keel and stem, except at
+  // the stern, where it's the near side turning under.
+  add("hull", DENSE.map((x) => nearPoint(x, visibleTo(x))));
+  // Rudder stock, raked up from the heel of the keel to the deck.
+  add("rudder", [
+    [0.212, 0, keel(0.212)],
+    [0.152, 0, sheer(0.152)],
+  ]);
+
+  // Length overall dimensioned above the boat, and the station numbers on a
+  // baseline under the keel, both running parallel to the centerline.
+  const dimZ = 0.165;
+  const tick = 0.012;
+  const dims: P3[] = [
+    [0, 0, dimZ],
+    [1, 0, dimZ],
+    [0, 0, dimZ - tick],
+    [0, 0, dimZ + tick],
+    [1, 0, dimZ - tick],
+    [1, 0, dimZ + tick],
+  ];
+  const baseline = STATIONS.map((x) => [x, 0, KEEL_LOW] as P3);
+
+  const flat = lines.map((l) => ({ layer: l.layer, pts: l.pts.map(look) }));
+  const all = [...flat.flatMap((l) => l.pts), ...dims.map(look), ...baseline.map(look)];
+  const minX = Math.min(...all.map((p) => p[0]));
+  const maxX = Math.max(...all.map((p) => p[0]));
+  const minUp = Math.min(...all.map((p) => p[1]));
+  const maxUp = Math.max(...all.map((p) => p[1]));
+
+  const margin = 30;
+  const top = 18;
+  const labelGap = 28;
+  const toPage = ([a, up]: Pt): Pt => [margin + (a - minX) * W, top + (maxUp - up) * W];
+  const at = (p: P3) => toPage(look(p));
+
+  const paths = {} as Record<Layer, string>;
+  for (const layer of LAYERS) {
+    paths[layer] = flat
+      .filter((l) => l.layer === layer)
+      .map((l) => polyline(l.pts.map(toPage)))
+      .join("");
+  }
+
+  // The open top: along the near deck edge, back along the far one, and
+  // across the transom.
+  const opening = `${polyline([...deckEdge(-1), ...deckEdge(1).reverse()].map(at))}Z`;
+
+  const [d0, d1, t0a, t0b, t1a, t1b] = dims.map(at);
+  const dimension = `M${f(d0[0])} ${f(d0[1])}L${f(d1[0])} ${f(d1[1])}M${f(t0a[0])} ${f(t0a[1])}L${f(t0b[0])} ${f(t0b[1])}M${f(t1a[0])} ${f(t1a[1])}L${f(t1b[0])} ${f(t1b[1])}`;
+  const angle = (Math.atan2(d1[1] - d0[1], d1[0] - d0[0]) * 180) / Math.PI;
+
+  // The sea line runs through both ends of the waterline (level, after the
+  // roll), and the near side of the waterline bows toward you in front of it.
+  const dwlY = at([AP, 0, 0])[1];
+
+  // Everything above the water is solid, so the sea line passes behind the
+  // boat instead of showing through it: the near side down to the waterline
+  // (or to its bottom edge, where that's above the water), plus the open top.
+  const waterBreadth = new Map(
+    runs(DENSE, (x) => (keel(x) <= 0 ? breadthAt(x, 0) : null)).flatMap((run) => smoothed(run)),
+  );
+  const topsides: P3[] = [
+    ...DENSE.map((x): P3 => (seenDownTo(x) >= 0 ? nearPoint(x, visibleTo(x)) : [x, -(waterBreadth.get(x) ?? 0), 0])),
+    ...deckEdge(-1).reverse(),
+    ...nearSection(0),
+  ];
+  const solid = `${polyline(topsides.map(at))}Z${opening}`;
+
+  return {
+    // As with the flat drawing, the frame is wider than the boat; that ratio
+    // is what sets the boat's size on the page.
+    width: Math.round(((maxX - minX) * W + 2 * margin) / 0.72),
+    height: Math.round(top + (maxUp - minUp) * W + labelGap + 6),
+    dwlY,
+    paths,
+    opening,
+    solid,
+    stationLabels: baseline.map((p, i) => {
+      const [x, y] = at(p);
+      return { index: i, x, y: y + labelGap };
+    }),
+    loa: {
+      path: dimension,
+      x: (d0[0] + d1[0]) / 2,
+      y: (d0[1] + d1[1]) / 2,
+      angle,
+      label: `LOA ${LOA_M.toFixed(2)} m`,
+    },
+    dwlMark: { x: margin + 20, y: dwlY },
+  };
+}
+
+export const oblique = buildOblique();
