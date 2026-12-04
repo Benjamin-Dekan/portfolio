@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useRunWhenSeen } from "./useRunWhenSeen";
 
 // One square per extension the CLI audited, filled in once when it scrolls
 // into view, with the confirmed malicious ones marked.
@@ -15,22 +16,7 @@ export function ScanGrid({
   caption: string;
 }) {
   const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("is-run");
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  useRunWhenSeen(ref);
 
   const hits = new Set(flagged);
 
