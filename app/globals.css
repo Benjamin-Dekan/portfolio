@@ -449,8 +449,9 @@ a {
 /* Displays: one per project, all captioned the same way. */
 
 .media figcaption,
-.snake figcaption,
-.scan figcaption {
+.sched figcaption,
+.scan figcaption,
+.snake figcaption {
   margin-top: 12px;
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -570,6 +571,102 @@ a {
 .scan__key.is-hit {
   margin-left: 12px;
   background: var(--accent);
+}
+
+/* User-Space OS Components: the scheduler drawn as a timing trace */
+
+.sched__plot {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-rows: repeat(4, clamp(30px, 3.2vw, 44px)) auto;
+  padding: clamp(16px, 2vw, 26px) clamp(22px, 2.6vw, 34px) clamp(14px, 1.6vw, 20px)
+    clamp(14px, 1.8vw, 24px);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--screen);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+/* a faint line at every SIGALRM, 50 ms apart */
+.sched__ticks {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sched__ticks path {
+  fill: none;
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+
+.sched__name {
+  grid-column: 1;
+  align-self: center;
+  color: var(--ink-2);
+}
+
+/* the lanes are uncovered left to right, like a capture coming in */
+.sched__lane {
+  position: relative;
+  grid-column: 2;
+  clip-path: inset(-4px 100% -4px -4px);
+  transition: clip-path 1.6s linear;
+}
+
+.sched.is-run .sched__lane {
+  clip-path: inset(-4px);
+}
+
+.sched__lane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sched__run {
+  fill: rgb(232 237 242 / 0.1);
+}
+
+.sched__line {
+  fill: none;
+  stroke: var(--draw-strong);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.sched__exit {
+  position: absolute;
+  top: 78%;
+  margin-left: 8px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.sched__unit {
+  grid-column: 1;
+  grid-row: 5;
+  align-self: end;
+}
+
+.sched__axis {
+  position: relative;
+  grid-column: 2;
+  grid-row: 5;
+  height: calc(1em + 12px);
+}
+
+.sched__axis span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
 }
 
 /* --- about -------------------------------------------------------- */
@@ -730,5 +827,10 @@ a {
   .scan .scan__cell.is-hit {
     border-color: var(--accent);
     background: var(--accent);
+  }
+
+  .sched__lane {
+    clip-path: none;
+    transition: none;
   }
 }
