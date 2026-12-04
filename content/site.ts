@@ -25,7 +25,7 @@ export const about = [
 // Kept in line with the skills on the résumé.
 export const facts: [label: string, value: string][] = [
   ["Languages", "C++, C, TypeScript, JavaScript, Python, SQL"],
-  ["Web & data", "Next.js, React, Node.js, PostgreSQL, Prisma, Tailwind CSS"],
+  ["Web", "Next.js, React, Node.js, PostgreSQL, Prisma, Tailwind CSS"],
   ["Tools", "Git, Docker, Linux, Vercel"],
 ];
 
